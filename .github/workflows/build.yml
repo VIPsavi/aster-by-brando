@@ -1,0 +1,15 @@
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: 7z x "*.zip" -y
+      - run: |
+          cd (Get-ChildItem -Recurse -Filter Cargo.toml | Select-Object -First 1).DirectoryName
+          cargo build --release
+          copy target\release\aster.exe $env:GITHUB_WORKSPACE
+      - uses: actions/upload-artifact@v4
+        with:
+          name: aster-exe
+          path: aster.exe
